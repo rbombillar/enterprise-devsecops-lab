@@ -51,3 +51,16 @@ To further enhance the security, observability, and automation of this lab, the 
 * **Cloud-Native Migration (GitHub Actions):** Explore porting the workflow to GitHub Actions to evaluate portability across platforms and compare CI/CD features with GitLab CI.
 * **Dynamic Application Security Testing (DAST):** Integrate tools like OWASP ZAP to test the application for runtime vulnerabilities during the deployment phase.
 * **Ephemeral Preview Environments:** Implement an automated workflow that provisions isolated, short-lived environments for every Merge Request. This allows stakeholders to review new features in a production-like staging environment before merging, effectively eliminating "it works on my machine" issues and accelerating the feedback loop.
+
+---
+
+## 🤵‍♂️ Author & Core Architect
+
+This framework and architecture were designed, built, and validated from scratch to demonstrate production-ready DevSecOps pipeline patterns.
+
+**Rodrigo Bombillar**
+* 💼 **LinkedIn:** [linkedin.com/in/rodrigo-bombillar-089ba6316](https://https://www.linkedin.com/in/rodrigo-bombillar-089ba6316)
+* 🛠️ **GitHub:** [@rbombillar](https://github.com/rbombillar)
+* 📧 **Contact:** rodrigobombillar@gmail.com
+
+---

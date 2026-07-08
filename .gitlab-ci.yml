@@ -1,11 +1,13 @@
 # =========================================================================
 # ENTERPRISE DEVSECOPS PIPELINE: CI/CD & SECURITY ORCHESTRATION
+# Copyright (c) 2026 Rodrigo Bombillar | MIT License
 # =========================================================================
 # This pipeline manages the end-to-end application lifecycle:
 # 1. Source code validation and unit testing.
 # 2. Static Application Security Testing (SAST) and Dependency Scanning (SCA).
 # 3. SBOM (Software Bill of Materials) generation for compliance.
 # 4. Automated deployment using GitOps (ArgoCD) principles.
+
 
 
 stages:

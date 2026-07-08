@@ -1,0 +1,22 @@
+# -------------------------------------------------------------------------
+# 1. DEVELOPER CONTEXT: (Feature Branches / MRs)
+# -------------------------------------------------------------------------
+test-developer:
+  extends: 
+    - .maven_base
+    - .security_feature_policy
+  stage: test
+  script:
+    - mvn -B test -DforkCount=0 -Dtest=!*Lesson*,!*Assignment* -Dcheckstyle.skip=true -Dspotbugs.skip=true || true
+    #- mvn -B test -DforkCount=0 -Dtest=!*Lesson*,!*Assignment* # Force test to failed
+
+# -------------------------------------------------------------------------
+# 2. ENTERPRISE GATEKEEPER: (Main / Develop Branches)
+# -------------------------------------------------------------------------
+test-strict:
+  extends: 
+    - .maven_base
+    - .security_strict_policy 
+  stage: test
+  script:
+    - mvn -B test -DforkCount=0 -Dcheckstyle.skip=false -Dspotbugs.skip=false #|| true

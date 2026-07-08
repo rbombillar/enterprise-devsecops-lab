@@ -1,0 +1,27 @@
+# =========================================================================
+# SOFTWARE BILL OF MATERIALS (SBOM) - TRIVY
+# =========================================================================
+# Generates a CycloneDX SBOM report to track software components and 
+# associated vulnerabilities, enabling supply chain security compliance.
+sbom-trivy:
+  extends:
+    - .flow_rules
+  stage: security
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  needs:
+    - job: build
+  script:
+    - |
+      echo "=== Generating Software Bill of Materials (SBOM) ==="
+      # --scanners vuln: Forces Trivy to embed vulnerability data inside the CycloneDX report
+      trivy repository --offline-scan --scanners vuln --format cyclonedx --output sbom-report.json .
+  artifacts:
+    # Persist the SBOM JSON report for auditing, compliance verification,
+    # or integration into vulnerability management platforms like DefectDojo.
+    name: "trivy-sbom-report"
+    when: always
+    expire_in: 1 week
+    paths:
+      - sbom-report.json

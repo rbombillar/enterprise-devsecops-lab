@@ -1,0 +1,32 @@
+# =========================================================================
+# DEFECTDOJO SECURITY REPORT CONSOLIDATION - VALIDATION CONTEXT
+# =========================================================================
+# Orchestrates the integration with DefectDojo by uploading generated 
+# security scan artifacts during Merge Request validation.
+
+defectdojo:
+  extends:
+  - .flow_rules
+  stage: upload                      # Consolidated gate for metric ingestion
+  image: alpine:latest               # Minimal secure footprint image
+  
+# Defines task dependencies to ensure all security scan artifacts are generated 
+# before attempting the upload to the vulnerability management platform.
+  needs:
+    - job: sca-trivy
+      optional: true                 # Allows pipeline creation even if job is skipped in current context
+    - job: sast-semgrep
+      optional: true                 
+    - job: secret-gitleaks
+      optional: true
+    - job: sbom-trivy
+      optional: true
+
+  before_script:
+  # Installs essential utilities for API interaction and JSON payload processing.
+    - apk add --no-cache curl jq     
+
+  script:
+    # Executes the centralized upload script to push scan results to the DefectDojo instance.
+    - chmod +x scripts/upload-defectdojo.sh
+    - ./scripts/upload-defectdojo.sh

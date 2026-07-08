@@ -1,0 +1,28 @@
+# =========================================================================
+# STATIC APPLICATION SECURITY TESTING (SAST) - SEMGREP
+# =========================================================================
+# Scans custom application source code for design flaws, injection risks,
+# and OWASP Top 10 vulnerabilities natively written by developers.
+
+sast-semgrep:
+  extends:
+    - .flow_rules
+  stage: security
+  image: semgrep/semgrep:latest
+
+  script:
+    - |
+      # semgrep scan: target explicitly set to '.' (current working directory)
+      # This bypasses the empty docker volume validation checking.
+      # --config=auto: Smart-scans and auto-detects Java/Spring Boot rule frameworks
+      # --json: Generates structured telemetry required for DefectDojo ingestion
+      semgrep scan --config=auto --json --output=semgrep-report.json .
+
+  artifacts:
+    # Captures the SAST results for audit logs and vulnerability tracking.
+    # The 'when: always' ensures results are saved even if vulnerabilities are found.
+    name: "semgrep-sast-feature-report"
+    when: always
+    expire_in: 1 week
+    paths:
+      - semgrep-report.json

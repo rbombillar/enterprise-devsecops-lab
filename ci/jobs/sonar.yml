@@ -1,0 +1,41 @@
+# =========================================================================
+# SONARQUBE QUALITY GATE LIFECYCLE
+# =========================================================================
+# Executes continuous inspection of code quality to detect bugs, code smells, 
+# and security hotspots using static analysis orchestration.
+
+.sonar_template:
+  stage: sonar
+  extends: .maven_base
+
+sonarqube:
+  extends: 
+    - .sonar_template
+    - .flow_rules
+  needs:
+    # Allows flexible pipeline integration: triggers if test jobs are present 
+    # without failing if they are skipped.
+    - job: build
+      artifacts: true
+    - job: test-developer
+      optional: true  
+    - job: test-strict
+      optional: true  
+      artifacts: false # SonarQube targets bytecode and source, avoiding redundant downloads.
+  script:
+  # Trigger SonarQube analysis; the plugin automatically loads project settings from sonar-project.properties
+    - |
+      echo "Listing files in workspace:"
+      find . -type d -name "classes" | grep "target"
+      mvn sonar:sonar \
+        -Dsonar.java.binaries=$CI_PROJECT_DIR/target/classes \
+        -DskipTests=true \
+        -Dsonar.projectKey=webgoat-devsecops \
+        -Dsonar.host.url=$SONAR_HOST_URL \
+        -Dsonar.token=$SONAR_TOKEN \
+        -Dsonar.qualitygate.wait=false
+  rules:
+    # Restricts analysis to feature development and merge request validation 
+    # to maintain clean engineering metrics.
+    - if: '$CI_COMMIT_BRANCH =~ /^feature\//'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

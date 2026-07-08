@@ -1,0 +1,22 @@
+# =========================================================================
+# REUSABLE CONTEXT RULES FOR SECURITY SCANNING
+# =========================================================================
+# Shared templates defining environment quality gates for SAST and SCA jobs.
+# This ensures a consistent security posture across different stages of the SDLC.
+
+.security_feature_policy:
+  stage: security
+  # Non-blocking policy: Allows developers to continue iterating while 
+  # security issues are logged for later review.
+  allow_failure: true  
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^feature\//'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+.security_strict_policy:
+  stage: security
+  # Enterprise Hard Gate: Strict enforcement where security findings 
+  # explicitly block the pipeline to prevent vulnerable code from progressing.
+  allow_failure: false 
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"'

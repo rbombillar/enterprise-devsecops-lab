@@ -1,0 +1,51 @@
+# =========================================================================
+# ENTERPRISE DEVSECOPS PIPELINE: CI/CD & SECURITY ORCHESTRATION
+# =========================================================================
+# This pipeline manages the end-to-end application lifecycle:
+# 1. Source code validation and unit testing.
+# 2. Static Application Security Testing (SAST) and Dependency Scanning (SCA).
+# 3. SBOM (Software Bill of Materials) generation for compliance.
+# 4. Automated deployment using GitOps (ArgoCD) principles.
+
+
+stages:
+  - debug
+  - build
+  - security  # Consolidated boundary for SAST and SCA scanning
+  - test
+  - sonar     # Code quality analysis and coverage metrics
+  - upload
+  - release
+  
+# Includes modular templates to maintain DRY (Don't Repeat Yourself) principles
+include:
+  - local: 'ci/templates/maven.yml'
+  - local: 'ci/templates/security_rules.yml'  # New shared rules
+  - local: 'ci/templates/trivy.yml'
+  - local: 'ci/templates/flow.yml'           
+  - local: 'ci/jobs/debug.yml'
+  - local: 'ci/jobs/build.yml'
+  - local: 'ci/jobs/test.yml'
+  - local: 'ci/jobs/sonar.yml'
+  - local: 'ci/jobs/trivy.yml'               
+  - local: 'ci/jobs/semgrep.yml'
+  - local: 'ci/jobs/gitleaks.yml'            
+  - local: 'ci/jobs/sbom.yml'
+  - local: 'ci/jobs/dojo.yml'
+  - local: 'ci/jobs/release.yml'
+  
+workflow:
+  rules:
+  # Resource optimization: prevents redundant pipelines on branches with active Merge Requests
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+    
+ 
+
+
+
+
+

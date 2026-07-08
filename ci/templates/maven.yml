@@ -1,0 +1,17 @@
+# =========================================================================
+# MAVEN BASE TEMPLATE
+# =========================================================================
+# Provides a standardized environment for all Maven-based jobs.
+# Configures local dependency caching to minimize network overhead.
+
+.maven_base:
+  image: maven:3.9-eclipse-temurin-17
+  variables:
+    # MAVEN_OPTS: Forces Maven to use a local project directory for dependencies.
+    # This is essential for CI/CD environments to enable cross-job caching.
+    MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  cache:
+    # Global cache key to persist dependencies across pipeline stages.
+    # This significantly reduces build times by avoiding repeated downloads.
+    paths:
+      - .m2/repository 

@@ -1,0 +1,9 @@
+# =========================================================================
+# SONARQUBE QUALITY TEMPLATE
+# =========================================================================
+# Base template for SonarQube analysis, extending the standard Maven 
+# environment to ensure required build tools and dependencies are available.
+
+.sonar_template:
+  stage: sonar
+  extends: .maven_base

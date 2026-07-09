@@ -1,0 +1,23 @@
+# ==========================================
+# BUILD STAGE
+# ==========================================
+# Compiles the project without running unit tests.
+
+build:
+  extends:
+    - .flow_rules
+    - .maven_base
+  stage: build
+  script:
+    # clean   : Removes previous build artifacts.
+    # compile : Compiles the application source code.
+    - mvn -B clean compile
+    - ls -R target
+
+  artifacts:
+    # Recursively stores all 'target/' directories across the project to ensure robust artifact capture.
+    # Note: The core target is 'target/classes', which contains the compiled bytecode required 
+    # and read by subsequent modular stages (such as tests or SonarQube) to avoid recompilation.
+    paths:
+      - "**/target/"
+    expire_in: 1 hour

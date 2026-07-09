@@ -1,0 +1,39 @@
+# =========================================================================
+# SOFTWARE COMPOSITION ANALYSIS (SCA) - TRIVY DEV WORKFLOW
+# =========================================================================
+# Performs offline Software Composition Analysis (SCA) by scanning project 
+# dependencies to identify known vulnerabilities (CVEs) in third-party libraries.
+
+sca-trivy:
+  extends:
+    - .flow_rules
+    - .trivy_job                # Inherits Trivy core runner container image
+  stage: security
+
+ # Mounting shared caches to ensure consistent builds and offline scanning capabilities.
+  cache:
+    - key: maven-repo-cache     # Maps to the local Maven repository for dependency resolution.
+      paths:
+        - .m2/repository
+    - key: trivy-db-global      # Persistent vulnerability database to enable offline scanning.
+      paths:
+        - .trivy-cache
+
+  script:
+    - |
+      trivy fs \
+        --offline-scan \
+        --cache-dir .trivy-cache \
+        --severity HIGH,CRITICAL \
+        --scanners vuln \
+        --format sarif \
+        -o trivy-report.sarif \
+        .
+
+  artifacts:
+  # Captures the SARIF report for automated vulnerability tracking and auditing.
+    name: "trivy-sca-feature-report"
+    when: always
+    expire_in: 1 week
+    paths:
+      - trivy-report.sarif

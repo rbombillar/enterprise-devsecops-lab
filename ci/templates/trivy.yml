@@ -1,0 +1,18 @@
+# =========================================================================
+# TRIVY BASE JOB CONFIGURATION
+# =========================================================================
+# Base template for all Trivy-related security scans. Ensures consistent 
+# cache management and environment configuration for vulnerability detection.
+.trivy_job:
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  variables:
+    # Forces Trivy to use a project-local directory for its vulnerability database.
+    # This allows the database to be persisted and reused via GitLab CI cache.
+    TRIVY_CACHE_DIR: ".trivy-cache"
+  cache:
+    # Shared global cache key to minimize redundant database downloads.
+    key: trivy-db-global
+    paths:
+      - .trivy-cache

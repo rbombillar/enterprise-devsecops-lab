@@ -1,0 +1,10 @@
+.flow_rules:
+  rules:
+    # Trigger on Merge Requests to enforce strict status and hard gates
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    
+    # Trigger on direct pushes to primary deployment
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    
+    # Trigger on isolated feature branches using regex pattern matching
+    - if: '$CI_COMMIT_BRANCH =~ /^feature\//'
